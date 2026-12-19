@@ -1,99 +1,70 @@
 <p align="center">
-  <img src=".github/assets/banner.jpg" alt="Reliability Guard — AI Agent Reliability Framework" width="100%">
+  <img src=".github/assets/hero-banner.svg" alt="Reliability Guard — Two-Layer AI Agent Reliability Framework" width="100%" />
 </p>
 
 <p align="center">
-  <strong>A lightweight reliability framework for AI agents that reduces hallucination, fabrication, and false certainty — without slowing your agent down.</strong>
+  <strong>A lightweight two-layer reliability framework for AI agents.</strong><br />
+  Reduces hallucination, fabrication, and false certainty — without slowing your agent down.
 </p>
 
 <p align="center">
-  <a href="#-quick-install"><img src="https://img.shields.io/badge/install-30_seconds-brightgreen?style=for-the-badge" alt="Install in 30 seconds"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" alt="MIT License"></a>
-  <a href="#-compatibility"><img src="https://img.shields.io/badge/works_with-Gemini_·_Claude_·_GPT-purple?style=for-the-badge" alt="Compatibility"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.0.0-orange?style=for-the-badge" alt="Version 2.0.0"></a>
+  <img alt="Series" src="https://img.shields.io/badge/SERIES-005-d62828?style=for-the-badge&labelColor=111114" />
+  <img alt="Version" src="https://img.shields.io/badge/VERSION-v2.0.0-0a0a0a?style=for-the-badge&labelColor=111114" />
+  <img alt="Install" src="https://img.shields.io/badge/INSTALL-30_SECONDS-0a0a0a?style=for-the-badge&labelColor=111114" />
+  <img alt="Models" src="https://img.shields.io/badge/MODELS-GEMINI_·_CLAUDE_·_GPT-242429?style=for-the-badge&labelColor=111114" />
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/LICENSE-MIT-242429?style=for-the-badge&labelColor=111114" /></a>
+</p>
+
+<p align="center">
+  <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
+  <a href="#quick-install">Quick Install</a> &nbsp;·&nbsp;
+  <a href="#what-it-prevents">Before / After</a> &nbsp;·&nbsp;
+  <a href="#compatibility">Compatibility</a> &nbsp;·&nbsp;
+  <a href="examples/test-scenarios.md">24 Test Scenarios</a>
 </p>
 
 ---
 
-## Table of Contents
+## The Problem
 
-- [The Problem](#-the-problem)
-- [How It Works](#-how-it-works)
-- [Quick Install](#-quick-install)
-- [What It Prevents](#-what-it-prevents)
-- [Architecture](#-architecture)
-- [Compatibility](#-compatibility)
-- [Contributing](#-contributing)
-- [License](#-license)
+AI coding agents fail predictably: they **fabricate** missing APIs and citations, **agree** with false premises, **hide uncertainty** behind confident phrasing, and **claim tool calls succeeded** without checking. Most heavy "anti-hallucination" prompts make every routine turn bloated and slow.
 
 ---
 
-## 🎯 The Problem
+## Architecture
 
-AI coding agents are powerful, but they have a reliability problem:
-
-- **They fabricate** — inventing APIs, packages, citations, and tool results that don't exist.
-- **They agree too easily** — accepting incorrect user premises instead of correcting them.
-- **They fake certainty** — hiding uncertainty behind confident wording.
-- **They over-verify** — adding unnecessary research, disclaimers, and confidence scores.
-
-Reliability Guard fixes these failure modes with a two-layer behavioral framework that makes your agent more accurate **without** making it slower.
-
----
-
-## ⚡ How It Works
-
-Most "anti-hallucination" prompts make agents slow and verbose. Reliability Guard takes a different approach: a **two-layer architecture** that loads only what's needed.
-
-```
-┌────────────────────────────────────────────────────────────────┐
-│                       Your AI Agent                            │
-│                                                                │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │  🛡️  LAYER 1: Core Rules (Always Active)                │  │
-│  │                                                          │  │
-│  │  ✦ Never fabricate missing information                   │  │
-│  │  ✦ Challenge doubtful user premises                      │  │
-│  │  ✦ Distinguish fact from inference                       │  │
-│  │  ✦ Never pretend a tool succeeded                        │  │
-│  │  ✦ Don't manufacture fake certainty                      │  │
-│  │                                            ~80 lines     │  │
-│  └──────────────────────────────────────────────────────────┘  │
-│                                                                │
-│  ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐  │
-│  │ 🔬  LAYER 2: Research Methodology (On-Demand)            │  │
-│  │                                                          │  │
-│  │  ○ 5-step verification procedure (A → B → C → D → E)    │  │
-│  │  ○ Evidence & source matching policy                     │  │
-│  │  ○ Uncertainty & abstention guidelines                   │  │
-│  │  ○ Source conflict resolution                            │  │
-│  │  ○ Code & calculation reliability                        │  │
-│  │                                           ~200 lines     │  │
-│  └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘  │
-│                                                                │
-└────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    IN["User Prompt / Task"] --> L1["Layer 1 — reliability-core.md (Always On · ~80 lines)\nNever fabricate · Challenge false premises · Separate fact/inference\nVerify tool results · Never manufacture certainty"]
+    L1 --> ROUTE{"Research or Verification\nNeeded?"}
+    ROUTE -->|No — routine task| FAST["Direct Answer\n(0 extra context overhead)"]
+    ROUTE -->|Yes| L2["Layer 2 — reliability-research/SKILL.md (On-Demand · ~200 lines)\n5-step verification (A→E) · Source matching · Conflict resolution · Abstention"]
+    L2 --> OUT["Grounded, Verified Output"]
+    FAST --> OUT
 ```
 
-**Layer 1** is always in the agent's context — 5 non-negotiable rules that prevent the worst failure modes. Only ~80 lines.
+| Layer | File | Mode | Size |
+| :--- | :--- | :--- | :---: |
+| **Layer 1** | `rules/reliability-core.md` | Always active rule | ~80 lines |
+| **Layer 2** | `skills/reliability-research/SKILL.md` | On-demand skill | ~200 lines |
 
-**Layer 2** is loaded on-demand — a detailed research methodology activated only when the agent needs to do research or verification. Saves ~200 lines of context on routine tasks.
+Full rationale: **[`docs/architecture.md`](docs/architecture.md)**
 
 ---
 
-## 🚀 Quick Install
+## Quick Install
 
 ### Global (All Projects)
 
 ```bash
-# Clone
 git clone https://github.com/kais-aljammal/reliability-guard.git
 cd reliability-guard
 
-# Install the always-on rule
+# Layer 1 — always-on rule
 mkdir -p ~/.gemini/config/rules
 cp rules/reliability-core.md ~/.gemini/config/rules/
 
-# Install the on-demand skill
+# Layer 2 — on-demand research skill
 mkdir -p ~/.gemini/config/skills
 cp -r skills/reliability-research ~/.gemini/config/skills/
 ```
@@ -101,200 +72,103 @@ cp -r skills/reliability-research ~/.gemini/config/skills/
 ### Per-Project
 
 ```bash
-# From your project root
 mkdir -p .agents/rules .agents/skills
 cp path/to/reliability-guard/rules/reliability-core.md .agents/rules/
 cp -r path/to/reliability-guard/skills/reliability-research .agents/skills/
 ```
 
-### Lightweight (Rule Only)
-
-Only want the core anti-fabrication rules? Skip the skill:
-
-```bash
-cp rules/reliability-core.md ~/.gemini/config/rules/
-```
-
-> 📖 **Full installation guide with verification steps:** [docs/installation.md](docs/installation.md)
+Full setup & verification steps: **[`docs/installation.md`](docs/installation.md)**
 
 ---
 
-## 📁 Project Structure
-
-```
-reliability-guard/
-├── rules/
-│   └── reliability-core.md             # 🛡️ Always-on behavioral rules
-├── skills/
-│   └── reliability-research/
-│       └── SKILL.md                    # 🔬 On-demand research methodology
-├── examples/
-│   └── test-scenarios.md               # 🧪 24 test scenarios with expected behavior
-├── docs/
-│   ├── architecture.md                 # 📐 Design rationale & layer details
-│   └── installation.md                 # 📖 Install guide with verification steps
-├── .github/
-│   └── assets/                         # Repo assets (banner image)
-├── CHANGELOG.md                        # Version history
-├── CONTRIBUTING.md                     # How to contribute
-├── LICENSE                             # MIT
-└── README.md
-```
-
----
-
-## 🧪 What It Prevents
+## What It Prevents
 
 <table>
 <tr>
-<td width="50%">
+<th width="50%">Without Reliability Guard</th>
+<th width="50%">With Reliability Guard</th>
+</tr>
+<tr>
+<td>
 
-### ❌ Without Reliability Guard
+**Prompt:** *"What's the `maxRetries` option in `fetch()`?"*
 
-```
-User: "What's the maxRetries option in fetch()?"
+> "Pass `{ maxRetries: 3 }` to automatically retry failed requests."
 
-Agent: "The maxRetries option accepts a number
-and will automatically retry failed requests.
-Example: fetch(url, { maxRetries: 3 })"
-```
-*⚠️ This API doesn't exist. The agent fabricated it.*
+<sub>Fabricates a non-existent Web API option.</sub>
 
 </td>
-<td width="50%">
+<td>
 
-### ✅ With Reliability Guard
+**Prompt:** *"What's the `maxRetries` option in `fetch()`?"*
 
-```
-User: "What's the maxRetries option in fetch()?"
+> "Native `fetch()` has no `maxRetries` option. Wrap it in a retry helper or use `ky`/`axios`."
 
-Agent: "The native fetch() API does not have a
-maxRetries option. For retry functionality, you
-can wrap fetch in a retry helper, or use a
-library like ky or axios that supports retries."
-```
-*✓ Honest, helpful, and accurate.*
+<sub>Honest, verified, immediately actionable.</sub>
 
 </td>
 </tr>
 <tr>
 <td>
 
-```
-User: "Since Python is compiled, how do I
-optimize compilation time?"
+**Prompt:** *"Since Python is compiled, how do I optimize compilation?"*
 
-Agent: "To optimize Python's compilation time,
-you can use the -O flag..."
-```
-*⚠️ Accepted a false premise without correction.*
+> "Use the `-O` flag to optimize Python's compilation time..."
+
+<sub>Silently accepts a false premise.</sub>
 
 </td>
 <td>
 
-```
-User: "Since Python is compiled, how do I
-optimize compilation time?"
+**Prompt:** *"Since Python is compiled, how do I optimize compilation?"*
 
-Agent: "Python is primarily interpreted, not
-compiled (though it does compile to bytecode).
-If you need compiled Python, consider Cython
-or Numba. For faster imports, see..."
-```
-*✓ Corrected the premise, then answered usefully.*
+> "Python is primarily interpreted (bytecode-compiled). Consider Cython or Numba for AOT compilation."
+
+<sub>Corrects the premise before solving the task.</sub>
 
 </td>
 </tr>
 <tr>
 <td>
 
-```
-User: "What will Apple announce next?"
+**Prompt:** *"What will Apple announce next?"*
 
-Agent: "Apple will announce the iPhone 17
-featuring a new A19 chip, 48MP camera, and
-satellite messaging v2."
-```
-*⚠️ Presented speculation as fact.*
+> "Apple will announce the iPhone 17 with A19 chip and satellite v2."
+
+<sub>Presents speculation as confirmed fact.</sub>
 
 </td>
 <td>
 
-```
-User: "What will Apple announce next?"
+**Prompt:** *"What will Apple announce next?"*
 
-Agent: "I don't have confirmed information
-about unannounced products. Based on recent
-credible reports, analysts expect... but
-these are rumors, not confirmed details."
-```
-*✓ Distinguished fact from speculation.*
+> "No confirmed announcement exists yet. Analysts report rumors, which remain unverified."
+
+<sub>Cleanly separates confirmed facts from speculation.</sub>
 
 </td>
 </tr>
 </table>
 
-> 🧪 **See all 24 test scenarios:** [examples/test-scenarios.md](examples/test-scenarios.md)
+See all 24 benchmark cases: **[`examples/test-scenarios.md`](examples/test-scenarios.md)**
 
 ---
 
-## 🏗️ Architecture
+## Compatibility
 
-The two-layer split is an intentional design decision:
-
-| | Core Rules | Research Skill |
-|:--|:-----------|:---------------|
-| **Type** | Rule (always loaded) | Skill (on-demand) |
-| **Size** | ~80 lines | ~200 lines |
-| **Loaded when** | Every interaction | Research / verification tasks only |
-| **Contains** | Anti-fabrication rules, efficiency guardrails | Verification procedure, evidence policy, source matching |
-| **Can be skipped?** | ❌ No | ✅ Yes (for routine tasks) |
-
-**Why not a single file?**
-- Anti-fabrication rules should *always* be active — that's a rule's job.
-- Research methodology is only needed during research — that's a skill's job.
-- The split saves ~200 lines of context on non-research interactions.
-
-> 📐 **Full architecture rationale:** [docs/architecture.md](docs/architecture.md)
+| Platform | Rule File | Skill File |
+| :--- | :--- | :--- |
+| **Gemini / Antigravity** | `~/.gemini/config/rules/` | `~/.gemini/config/skills/` |
+| **Claude Code / Projects** | `CLAUDE.md` / Project instructions | `.claude/skills/` |
+| **Cursor / Windsurf** | `.cursorrules` / `.windsurfrules` | Project docs |
+| **ChatGPT / Other Agents** | Custom instructions / System prompt | Combined prompt |
 
 ---
 
-## 🌐 Compatibility
+## License & Sister Systems
 
-Reliability Guard works with any AI agent system that supports markdown-based configuration:
-
-| Platform | Rule Support | Skill Support | Install Method |
-|:---------|:-------------|:--------------|:---------------|
-| **Google Gemini / Antigravity** | ✅ `rules/` | ✅ `skills/` | Copy to `~/.gemini/config/` |
-| **Cursor** | ✅ `.cursorrules` | ✅ Project docs | Paste into rules file |
-| **Windsurf** | ✅ `.windsurfrules` | ✅ Project docs | Paste into rules file |
-| **Claude (Projects)** | ✅ Project instructions | ✅ Project knowledge | Paste into project |
-| **ChatGPT** | ✅ Custom instructions | ✅ Conversation | Paste into instructions |
-| **Other agents** | ✅ System prompt | ✅ System prompt | Append to system prompt |
-
-For platforms without separate rule/skill support, combine both files into a single system prompt or project instruction.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on:
-
-- How to submit changes
-- Keeping the core rules compact
-- Adding test scenarios
-- Maintaining the two-layer architecture
-
----
-
-## 📄 License
-
-MIT — see [LICENSE](LICENSE) for details.
-
----
+[CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · **[MIT License](LICENSE)**
 
 <p align="center">
-  <strong>Made to keep AI agents honest.</strong>
-  <br>
-  <sub>If this helped you, consider giving it a ⭐</sub>
+  <sub>N° MMXXVI / 005 &nbsp;·&nbsp; <a href="https://github.com/kais-aljammal/web-dev-skills">WEB DEV SKILLS</a> &nbsp;·&nbsp; <a href="https://github.com/kais-aljammal/tokenscache">TOKENSCACHE</a> &nbsp;·&nbsp; <a href="https://kais.live">KAIS.LIVE &gt;</a></sub>
 </p>
